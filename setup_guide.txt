@@ -1,0 +1,75 @@
+Autonomous Executive Intelligence Agent 
+=======================================
+
+Overview
+--------
+This is a self-correcting, multi-agent RAG system that discovers businesses, extracts C-suite data, and generates personalized cold-calling ammunition using a 100% free-tier developer stack.
+
+System Architecture (How it was built)
+--------------------------------------
+1. Orchestration (LangGraph): 
+   - We created `graph.py` which defines a stateful cyclic workflow (`LeadState`).
+   - The graph connects Discovery -> Extraction -> Enrichment -> Strategy nodes.
+   - It implements self-healing (LinkedIn fallback) and persistence (SQLite checkpointer).
+2. Brain (Gemini 2.5 Flash):
+   - Integrated via `langchain-google-genai` for both standard text generation and structured JSON extraction.
+3. Discovery (Serper.dev):
+   - Used Google Search API to find target company domains.
+4. Scraper (Crawl4AI):
+   - Performs deep, asynchronous web scraping to convert site HTML into clean Markdown.
+5. Enrichment (Apollo API):
+   - Fetches missing emails and phone numbers.
+6. Storage (Supabase):
+   - `schema.sql` sets up the `leads` and `case_studies` tables with `pgvector` for RAG.
+7. Interface (Streamlit):
+   - `dashboard.py` acts as the Human-in-the-Loop checkpoint to approve generated cold call hooks.
+
+End-to-End Installation & Setup Guide
+-------------------------------------
+
+Step 1: Prerequisites
+- Python 3.10+ installed
+- A Supabase Project (Free Tier)
+- API Keys for Gemini, Serper.dev, Apollo.io
+
+Step 2: Clone / Prepare the Directory
+Ensure you are in the project folder (`d:\leadgenagent`).
+
+Step 3: Set up Virtual Environment
+Open your terminal and run:
+`python -m venv venv`
+
+Activate the virtual environment:
+- Windows: `venv\Scripts\activate`
+- Mac/Linux: `source venv/bin/activate`
+
+Step 4: Install Dependencies
+`pip install -r requirements.txt`
+Note: Crawl4AI may require Playwright to be installed. Run `playwright install` to install browser binaries.
+
+Step 5: Configure Environment Variables
+Copy `.env.example` to `.env`:
+`copy .env.example .env` (Windows) or `cp .env.example .env` (Mac/Linux)
+Open `.env` and fill in your actual API keys:
+- GOOGLE_API_KEY
+- SUPABASE_URL
+- SUPABASE_KEY
+- SERPER_API_KEY
+- APOLLO_API_KEY
+
+Step 6: Initialize Supabase Database
+Go to your Supabase project dashboard -> SQL Editor.
+Copy the contents of `schema.sql` and run it to create the necessary tables and vector extensions.
+Optional: Insert some sample case studies into the `case_studies` table with manual embeddings or run an embedding script so `Node E` has RAG context.
+
+Step 7: Run the Autonomous Agent
+In your terminal, while the virtual environment is active, run:
+`python run_agent.py --niche "AI startups in Bangalore"`
+
+The agent will discover up to 10 leads, scrape their websites, extract data, and generate hooks. It will pause exactly when it needs human approval.
+
+Step 8: Human-in-the-Loop Dashboard
+Open a new terminal, activate the venv (`venv\Scripts\activate`), and start Streamlit:
+`streamlit run dashboard.py`
+
+Go to the local URL provided (usually http://localhost:8501). Review the leads, edit the cold call hooks, and click "APPROVE & RESUME GRAPH" to finalize them and resume the background agent.

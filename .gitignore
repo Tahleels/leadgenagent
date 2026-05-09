@@ -1,0 +1,28 @@
+# Python environment
+venv/
+.env
+
+# Bytecode
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# Distribution / packaging
+build/
+dist/
+*.egg-info/
+
+# Pytest cache
+.pytest_cache/
+
+# Local database/checkpoints
+checkpoints.sqlite
+*.sqlite
+
+# Logs
+*.log
+
+# IDE / editor
+.vscode/
+.idea/
